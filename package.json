@@ -1,0 +1,11 @@
+{
+  "name": "balance-csv",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node index.mjs"
+  },
+  "dependencies": {
+    "viem": "^2.41.2"
+  }
+}
