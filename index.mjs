@@ -120,6 +120,18 @@ async function main() {
     lines.push(`${name},${r.address},${attoToCircles(r.balance)}`);
   }
 
+  // Weighted lottery: each holder's chance is proportional to their balance
+  const winner = pickWeightedWinner(rows);
+  const winnerName = winner ? (winner.name ?? winner.address) : 'none';
+  const winnerBalance = winner ? attoToCircles(winner.balance) : 0;
+  console.error('');
+  console.error('=== LOTTERY WINNER ===');
+  console.error(`  Name:    ${winnerName}`);
+  console.error(`  Address: ${winner?.address ?? 'n/a'}`);
+  console.error(`  Balance: ${winnerBalance} CRC`);
+  console.error('=====================');
+  console.error('');
+
   const csv = lines.join('\n') + '\n';
 
   if (outFile) {
@@ -128,6 +140,21 @@ async function main() {
   } else {
     process.stdout.write(csv);
   }
+}
+
+function pickWeightedWinner(rows) {
+  if (rows.length === 0) return null;
+  const total = rows.reduce((sum, r) => sum + r.balance, 0n);
+  if (total === 0n) return rows[Math.floor(Math.random() * rows.length)];
+  // Pick a random point in [0, total) — balance is the weight (more CRC = more chances)
+  const totalNum = Number(total);
+  const pick = Math.random() * totalNum;
+  let cumulative = 0;
+  for (const r of rows) {
+    cumulative += Number(r.balance);
+    if (pick < cumulative) return r;
+  }
+  return rows[rows.length - 1];
 }
 
 main().catch((e) => {
